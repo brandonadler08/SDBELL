@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASUISTICAS AUT</title>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #8A2BE2; /* Violeta Azul */
+            --secondary-color: #4169E1; /* Azul Real */
+            --accent-color: #FF1493; /* Rosa Profundo */
+            --light-color: #FFFFFF; /* Blanco */
+            --success-color: #FF0000; /* Rojo */
+            --purple-color: #9370DB; /* Púrpura Medio */
+            --gold-color: #FF69B4; /* Rosa Caliente */
+            --light-bg: #f9f5ff; /* Fondo claro */
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #4B0082, #8A2BE2);
+            color: var(--light-color);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--light-color);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e6d5ff;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #d8c3ff;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #6a5acd;
+            background: rgba(65, 105, 225, 0.3);
+            color: var(--light-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255, 20, 147, 0.3);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+            background: #3550c0;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background: #cc0000;
+        }
+        
+        .btn-purple {
+            background: var(--purple-color);
+        }
+        
+        .btn-purple:hover {
+            background: #7B68EE;
+        }
+        
+        .btn-gold {
+            background: var(--gold-color);
+        }
+        
+        .btn-gold:hover {
+            background: #FF1493;
+        }
+        
+        .btn-csv {
+            background: #32CD32;
+        }
+        
+        .btn-csv:hover {
+            background: #2ca02c;
+        }
+        
+        .status-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-item {
+            background: rgba(147, 112, 219, 0.3);
+            border: 1px solid rgba(147, 112, 219, 0.6);
+            border-radius: 6px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .status-item .remove-status {
+            margin-left: 8px;
+            color: #FF1493;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .preview-section {
+            margin-top: 30px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(65, 105, 225, 0.2);
+        }
+        
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #6a5acd;
+        }
+        
+        th {
+            background: var(--primary-color);
+            font-weight: 600;
+            color: var(--light-color);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: rgba(147, 112, 219, 0.2);
+        }
+        
+        .file-upload {
+            border: 2px dashed #6a5acd;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--accent-color);
+            background: rgba(255, 20, 147, 0.05);
+        }
+        
+        .file-upload i {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            color: #b19cd9;
+            font-size: 0.9rem;
+            border-top: 1px solid #6a5acd;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        .system-info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 20, 147, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 20, 147, 0.3);
+        }
+        
+        .info-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #d8c3ff;
+        }
+        
+        .add-status-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-status-container input {
+            flex: 1;
+        }
+        
+        .btn-small {
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+            margin-bottom: 10px;
+        }
+        
+        .shift-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            font-weight: bold;
+        }
+        
+        .shift-matutino {
+            background: rgba(65, 105, 225, 0.2);
+            color: #4169E1;
+        }
+        
+        .shift-vespertino {
+            background: rgba(147, 112, 219, 0.2);
+            color: #9370DB;
+        }
+        
+        .promise-info {
+            background: rgba(255, 105, 180, 0.15);
+            border: 1px solid rgba(255, 105, 180, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .promise-columns {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .promise-columns > div {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 20, 147, 0.1);
+            border-radius: 8px;
+        }
+        
+        .counter-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--gold-color);
+            margin-top: 5px;
+        }
+        
+        .cool-header {
+            background: linear-gradient(45deg, #8A2BE2, #FF1493);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .cool-title {
+            font-size: 1.8rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin: 0;
+        }
+        
+        .simple-instruction {
+            background: rgba(255, 20, 147, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .money-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(147, 112, 219, 0.3);
+            color: #9370DB;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .date-warning {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: #4B0082;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ecf0f1;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .field-mapping {
+            margin-bottom: 20px;
+        }
+        
+        .mapping-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(75, 0, 130, 0.6);
+            border-radius: 8px;
+        }
+        
+        .mapping-label {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .mapping-select {
+            flex: 2;
+        }
+        
+        .removed-row {
+            background: rgba(255, 20, 147, 0.2) !important;
+            text-decoration: line-through;
+        }
+        
+        .massive-report {
+            background: rgba(147, 112, 219, 0.2);
+            border: 1px solid rgba(147, 112, 219, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        /* Nuevos estilos para el toggle de promesas */
+        .promise-toggle {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 20, 147, 0.1);
+            border-radius: 8px;
+        }
+        
+        .toggle-container {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            margin-left: 10px;
+        }
+        
+        .toggle-container input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--accent-color);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* Barra de progreso */
+        .progress-container {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #4169E1, #FF1493);
+            border-radius: 8px;
+            width: 0%;
+            transition: width 0.4s;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            line-height: 20px;
+        }
+        
+        /* Notificaciones */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #8A2BE2, #4169E1);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.5s, fadeOut 0.5s 2.5s;
+        }
+        
+        @keyframes slideIn {
+            from { right: -300px; opacity: 0; }
+            to { right: 20px; opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            cursor: help;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background: rgba(65, 105, 225, 0.9);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Estadísticas por estatus */
+        .status-stats {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(65, 105, 225, 0.2);
+            border-radius: 8px;
+        }
+        
+        .stats-title {
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .stats-title i {
+            margin-right: 8px;
+        }
+        
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .stats-table th {
+            background: var(--purple-color);
+            text-align: left;
+            padding: 10px;
+        }
+        
+        .stats-table td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(147, 112, 219, 0.3);
+        }
+        
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .stats-table tr:nth-child(even) {
+            background: rgba(147, 112, 219, 0.1);
+        }
+        
+        .stats-value {
+            font-weight: bold;
+            text-align: right;
+            color: var(--accent-color);
+        }
+        
+        .stats-total {
+            font-weight: bold;
+            color: var(--gold-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="cool-header">
+                <h1 class="cool-title">SDBell</h1>
+                <p class="subtitle">Sistema de Casuisticas y masivos</p>
+            </div>
+        </header>
+        
+        <div class="system-info">
+            <div class="info-item">
+                <div class="info-value">75-100%</div>
+                <div class="info-label">Rango de promesas</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value">2</div>
+                <div class="info-label">reportes generados</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value">✓</div>
+                <div class="info-label">Validación de fechas</div>
+            </div>
+        </div>
+        
+        <div class="two-column">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-file-upload"></i> Sube tus datos base</h2>
+                <div class="file-upload" id="dropZone">
+                    <i class="fas fa-file-excel"></i>
+                    <h3>Arrastra tu Excel aquí o haz clic para seleccionar</h3>
+                    <p>Archivo debe contener: CUENTA, TELEFONO, TIPO, ADEUDO, etc.</p>
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" style="display: none;">
+                </div>
+                <div id="fileInfo" style="margin-top: 15px; padding: 10px; background: rgba(65, 105, 225, 0.2); border-radius: 8px; display: none;">
+                    Archivo cargado: <span id="fileName"></span>
+                </div>
+                
+                <div class="promise-info">
+                    <h3><i class="fas fa-calendar-check"></i> Validación de Fechas</h3>
+                    <p>Se eliminarán las filas donde:</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Término_De_Asignación < Fecha de Gestión</li>
+                    </ul>
+                    <div class="promise-columns">
+                        <div>
+                            <p>Filas cargadas:</p>
+                            <div class="counter-display" id="rowCounter">0</div>
+                        </div>
+                        <div>
+                            <p>Filas eliminadas:</p>
+                            <div class="counter-display" id="removedCounter">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="massive-report">
+                    <h3><i class="fas fa-bullhorn"></i> REPORTE DE MASIVOS</h3>
+                    <p>Cada cuenta aparecerá dos veces:</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Una con "Se envía SMS"</li>
+                        <li>Otra con "Se envía BLASTER"</li>
+                    </ul>
+                </div>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar">0%</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-cog"></i> Configura tu reporte</h2>
+                
+                <div class="form-group">
+                    <label for="advisors">Asesores (Formato: Nombre Apellidos:Turno)
+                        <span class="tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltiptext">Ejemplo: Juan Pérez López:M, María García Rodríguez:V<br>Turnos: M (Mañana), V (Tarde)</span>
+                        </span>
+                    </label>
+                    <textarea id="advisors" placeholder="Ej: Juan Pérez López:M, María García Rodríguez:V"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="managementDate">Fecha de las llamadas
+                        <span class="tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltiptext">Selecciona la fecha en que se realizaron las llamadas</span>
+                        </span>
+                    </label>
+                    <input type="date" id="managementDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>Tipos de estatus</label>
+                    <div class="status-list" id="statusList">
+                        <div class="status-item">Mensaje Con Terceros <span class="remove-status" onclick="removeStatus(this)">×</span></div>
+                        <div class="status-item">Teléfono Equivocado <span class="remove-status" onclick="removeStatus(this)">×</span></div>
+                        <div class="status-item">Máquina Contestadora <span class="remove-status" onclick="removeStatus(this)">×</span></div>
+                        <div class="status-item">Teléfono Ocupado <span class="remove-status" onclick="removeStatus(this)">×</span></div>
+                        <div class="status-item">Teléfono No Existe <span class="remove-status" onclick="removeStatus(this)">×</span></div>
+                        <div class="status-item" style="background: rgba(255, 105, 180, 0.3); border-color: rgba(255, 105, 180, 0.6);">
+                            Promesa de Pago <span class="remove-status" onclick="removeStatus(this)">×</span>
+                        </div>
+                    </div>
+                    
+                    <div class="add-status-container">
+                        <input type="text" id="newStatus" placeholder="Añade un nuevo estatus">
+                        <button id="addStatusBtn" class="btn btn-purple btn-small"><i class="fas fa-plus"></i> Agregar</button>
+                    </div>
+                </div>
+                
+                <div class="promise-toggle">
+                    <i class="fas fa-toggle-on" style="font-size: 1.2rem; margin-right: 10px;"></i>
+                    <span>Generar Promesas de Pago</span>
+                    <label class="toggle-container">
+                        <input type="checkbox" id="promiseToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="regenerateBtn" class="btn btn-gold"><i class="fas fa-redo"></i> Volver a Generar</button>
+                    <button id="generateBtn" class="btn btn-success"><i class="fas fa-file-excel"></i> Descargar Excel</button>
+                    <button id="generateCsvBtn" class="btn btn-csv"><i class="fas fa-file-csv"></i> Descargar CSV</button>
+                </div>
+                
+                <div class="status-stats">
+                    <h3 class="stats-title"><i class="fas fa-chart-pie"></i> Estadísticas por Estatus</h3>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Estatus</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statusStatsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-eye"></i> Vista Previa</h2>
+            
+            <div class="simple-instruction">
+                <p>¡Revisa cómo quedará tu reporte antes de descargar!</p>
+            </div>
+            
+            <div class="preview-section">
+                <div class="table-container">
+                    <table id="previewTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>AGENCIA</th>
+                                <th>CUENTA</th>
+                                <th>TELÉFONO</th>
+                                <th>ESTATUS</th>
+                                <th>FECHA LLAMADA</th>
+                                <th>HORA</th>
+                                <th>ASESOR</th>
+                                <th>TIPO</th>
+                                <th>FECHA ASIGNACIÓN</th>
+                                <th>TÉRMINO ASIGNACIÓN</th>
+                                <th>MONTO PROMESA</th>
+                                <th>FECHA PROMESA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Diseñado por Brandon Flores ADLR</p>
+        </footer>
+    </div>
+
+    <div id="mappingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Asignación de Columnas</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Por favor, asigna cada campo a la columna correspondiente en tu archivo:</p>
+            <div class="field-mapping">
+                <div class="mapping-row">
+                    <div class="mapping-label">CUENTA:</div>
+                    <select class="mapping-select" id="cuentaMapping"></select>
+                </div>
+                <div class="mapping-row">
+                    <div class="mapping-label">TELEFONO:</div>
+                    <select class="mapping-select" id="telefonoMapping"></select>
+                </div>
+                <div class="mapping-row">
+                    <div class="mapping-label">TIPO_ASIGNACION:</div>
+                    <select class="mapping-select" id="tipoMapping"></select>
+                </div>
+                <div class="mapping-row">
+                    <div class="mapping-label">ADEUDO:</div>
+                    <select class="mapping-select" id="adeudoMapping"></select>
+                </div>
+                <div class="mapping-row">
+                    <div class="mapping-label">Fecha_De_Asignación:</div>
+                    <select class="mapping-select" id="fechaAsignacionMapping"></select>
+                </div>
+                <div class="mapping-row">
+                    <div class="mapping-label">Término_De_Asignación:</div>
+                    <select class="mapping-select" id="terminoAsignacionMapping"></select>
+                </div>
+            </div>
+            <button id="confirmMapping" class="btn btn-success btn-block">Confirmar Asignación</button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notificationText"></span>
+    </div>
+
+    <script>
+        let currentData = [];
+        let advisorsList = [];
+        let statusList = [
+            'Mensaje Con Terceros',
+            'Teléfono Equivocado',
+            'Máquina Contestadora',
+            'Teléfono Ocupado',
+            'Teléfono No Existe',
+            'Promesa de Pago'
+        ];
+        let promiseCounter = 0;
+        const MAX_PROMISES_PER_8500 = 325;
+        let columnMapping = {};
+        let fileColumns = [];
+        let removedRowsCount = 0;
+        let statusStats = {};
+        
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+            progressContainer.style.display = 'block';
+            
+            if (percent >= 100) {
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                }, 1000);
+            }
+        }
+        
+        function updateStatusStats() {
+            const statsBody = document.getElementById('statusStatsBody');
+            statsBody.innerHTML = '';
+            
+            let total = 0;
+            
+            for (const status in statusStats) {
+                total += statusStats[status];
+            }
+            
+            for (const status in statusStats) {
+                const tr = document.createElement('tr');
+                
+                const tdStatus = document.createElement('td');
+                tdStatus.textContent = status;
+                
+                const tdCount = document.createElement('td');
+                tdCount.textContent = statusStats[status];
+                tdCount.className = 'stats-value';
+                
+                tr.appendChild(tdStatus);
+                tr.appendChild(tdCount);
+                statsBody.appendChild(tr);
+            }
+            
+            const trTotal = document.createElement('tr');
+            trTotal.className = 'stats-total';
+            
+            const tdTotalLabel = document.createElement('td');
+            tdTotalLabel.textContent = 'TOTAL';
+            tdTotalLabel.style.fontWeight = 'bold';
+            
+            const tdTotalValue = document.createElement('td');
+            tdTotalValue.textContent = total;
+            tdTotalValue.className = 'stats-value';
+            
+            trTotal.appendChild(tdTotalLabel);
+            trTotal.appendChild(tdTotalValue);
+            statsBody.appendChild(trTotal);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().substr(0, 10);
+            document.getElementById('managementDate').value = today;
+            
+            statusStats = {};
+            statusList.forEach(status => {
+                statusStats[status] = 0;
+            });
+            updateStatusStats();
+            
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const fileName = document.getElementById('fileName');
+            const fileInfo = document.getElementById('fileInfo');
+            const mappingModal = document.getElementById('mappingModal');
+            const closeModal = document.querySelector('.close-modal');
+            const confirmMapping = document.getElementById('confirmMapping');
+            
+            dropZone.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    fileName.textContent = this.files[0].name;
+                    fileInfo.style.display = 'block';
+                    loadData(this.files[0]);
+                }
+            });
+            
+            closeModal.addEventListener('click', () => {
+                mappingModal.style.display = 'none';
+            });
+            
+            confirmMapping.addEventListener('click', processMappedData);
+            
+            generateSamplePreview();
+            
+            document.getElementById('generateBtn').addEventListener('click', generateReport);
+            document.getElementById('generateCsvBtn').addEventListener('click', generateCsvReport);
+            
+            document.getElementById('regenerateBtn').addEventListener('click', function() {
+                if (currentData.length > 0) {
+                    populatePreviewTable(currentData);
+                    showNotification('Vista previa regenerada con éxito');
+                } else {
+                    showNotification('Primero sube un archivo para generar datos');
+                }
+            });
+            
+            document.getElementById('addStatusBtn').addEventListener('click', addNewStatus);
+            
+            document.getElementById('newStatus').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addNewStatus();
+                }
+            });
+        });
+        
+        function addNewStatus() {
+            const newStatusInput = document.getElementById('newStatus');
+            const status = newStatusInput.value.trim();
+            
+            if (status) {
+                statusList.push(status);
+                
+                statusStats[status] = 0;
+                
+                const statusListElement = document.getElementById('statusList');
+                const statusItem = document.createElement('div');
+                statusItem.className = 'status-item';
+                statusItem.innerHTML = `${status} <span class="remove-status" onclick="removeStatus(this)">×</span>`;
+                statusListElement.appendChild(statusItem);
+                
+                newStatusInput.value = '';
+                
+                if (currentData.length > 0) {
+                    populatePreviewTable(currentData);
+                }
+                
+                showNotification(`Estatus "${status}" agregado correctamente`);
+            }
+        }
+        
+        function removeStatus(element) {
+            const statusItem = element.parentElement;
+            const statusText = statusItem.textContent.replace('×', '').trim();
+            
+            if (statusText === "Promesa de Pago") {
+                showNotification("¡No puedes borrar 'Promesa de Pago'!");
+                return;
+            }
+            
+            const index = statusList.indexOf(statusText);
+            if (index !== -1) {
+                statusList.splice(index, 1);
+            }
+            
+            delete statusStats[statusText];
+            
+            statusItem.remove();
+            
+            if (currentData.length > 0) {
+                populatePreviewTable(currentData);
+            }
+            
+            showNotification(`Estatus "${statusText}" eliminado`);
+        }
+        
+        function generateSamplePreview() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const sampleData = [
+                { CUENTA: '0100043018', TELEFONO: '5562615596', TIPO_ASIGNACION: 'NORMAL', ADEUDO: 1500, Fecha_De_Asignación: '01/06/2025', Término_De_Asignación: '30/06/2025' },
+                { CUENTA: '0100053268', TELEFONO: '3311238226', TIPO_ASIGNACION: 'NORMAL - 2', ADEUDO: 3200, Fecha_De_Asignación: '05/06/2025', Término_De_Asignación: '01/07/2025' },
+                { CUENTA: '0100172262', TELEFONO: '3317574796', TIPO_ASIGNACION: 'NORMAL', ADEUDO: 2750, Fecha_De_Asignación: '10/06/2025', Término_De_Asignación: '05/07/2025' },
+                { CUENTA: '0100189554', TELEFONO: '3313062552', TIPO_ASIGNACION: 'NORMAL - 2', ADEUDO: 4200, Fecha_De_Asignación: '15/06/2025', Término_De_Asignación: '10/07/2025' },
+                { CUENTA: '0100205713', TELEFONO: '5534550279', TIPO_ASIGNACION: 'NORMAL', ADEUDO: 1800, Fecha_De_Asignación: '20/06/2025', Término_De_Asignación: '15/07/2025' }
+            ];
+            
+            currentData = sampleData;
+            populatePreviewTable(sampleData);
+        }
+        
+        function parseDate(dateStr) {
+            if (!dateStr) return null;
+            
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                return new Date(parts[2], parts[1] - 1, parts[0]);
+            }
+            
+            if (dateStr instanceof Date) {
+                return dateStr;
+            }
+            
+            const isoDate = new Date(dateStr);
+            if (!isNaN(isoDate)) return isoDate;
+            
+            return null;
+        }
+        
+        function formatDate(date) {
+            if (!date) return '';
+            
+            if (typeof date === 'string') {
+                return date;
+            }
+            
+            if (date instanceof Date) {
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}/${month}/${year}`;
+            }
+            
+            return '';
+        }
+        
+        function loadData(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                
+                if (jsonData.length > 0) {
+                    fileColumns = Object.keys(jsonData[0]);
+                    
+                    showMappingModal(fileColumns);
+                    
+                    currentData = jsonData;
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function showMappingModal(columns) {
+            const modal = document.getElementById('mappingModal');
+            const selectElements = document.querySelectorAll('.mapping-select');
+            
+            selectElements.forEach(select => {
+                select.innerHTML = '';
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '-- Seleccionar --';
+                select.appendChild(option);
+            });
+            
+            columns.forEach(col => {
+                selectElements.forEach(select => {
+                    const option = document.createElement('option');
+                    option.value = col;
+                    option.textContent = col;
+                    select.appendChild(option);
+                });
+            });
+            
+            modal.style.display = 'flex';
+        }
+        
+        function processMappedData() {
+            columnMapping = {
+                CUENTA: document.getElementById('cuentaMapping').value,
+                TELEFONO: document.getElementById('telefonoMapping').value,
+                TIPO_ASIGNACION: document.getElementById('tipoMapping').value,
+                ADEUDO: document.getElementById('adeudoMapping').value,
+                Fecha_De_Asignación: document.getElementById('fechaAsignacionMapping').value,
+                Término_De_Asignación: document.getElementById('terminoAsignacionMapping').value
+            };
+            
+            document.getElementById('mappingModal').style.display = 'none';
+            
+            for (const key in columnMapping) {
+                if (!columnMapping[key]) {
+                    showNotification('Por favor, asigna todas las columnas antes de continuar');
+                    return;
+                }
+            }
+            
+            const mappedData = currentData.map(row => {
+                const newRow = {};
+                for (const key in columnMapping) {
+                    newRow[key] = row[columnMapping[key]];
+                }
+                return newRow;
+            });
+            
+            currentData = mappedData;
+            
+            processDataWithValidation();
+            
+            showNotification('Datos mapeados y procesados correctamente');
+        }
+        
+        function processDataWithValidation() {
+            const managementDateStr = document.getElementById('managementDate').value;
+            const managementDate = managementDateStr ? new Date(managementDateStr) : new Date();
+            removedRowsCount = 0;
+            
+            const validData = currentData.filter(row => {
+                const termDate = parseDate(row.Término_De_Asignación);
+                
+                if (termDate && termDate < managementDate) {
+                    removedRowsCount++;
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            currentData = validData;
+            
+            document.getElementById('rowCounter').textContent = currentData.length;
+            document.getElementById('removedCounter').textContent = removedRowsCount;
+            
+            populatePreviewTable(currentData);
+        }
+        
+        function generateRowData(row, index, managementDate, advisorsList, statusList, counters) {
+            const data = {};
+            
+            data.indice = index + 1;
+            
+            data.agencia = 'SOLEFIN';
+            
+            data.cuenta = row.CUENTA || '';
+            
+            data.telefono = row.TELEFONO || '';
+            
+            let status = '';
+            
+            const generatePromises = document.getElementById('promiseToggle').checked;
+            
+            let availableStatuses = [...statusList];
+            
+            if (!generatePromises) {
+                availableStatuses = availableStatuses.filter(s => s !== "Promesa de Pago");
+            }
+            
+            const maxPromesas = Math.floor(counters.totalRows * MAX_PROMISES_PER_8500 / 8500);
+            
+            if (counters.promesas < maxPromesas) {
+                status = availableStatuses[Math.floor(Math.random() * availableStatuses.length)];
+            } else {
+                const filteredStatuses = availableStatuses.filter(s => s !== "Promesa de Pago");
+                status = filteredStatuses[Math.floor(Math.random() * filteredStatuses.length)];
+            }
+            
+            if (status === "Promesa de Pago") {
+                counters.promesas++;
+            }
+            
+            statusStats[status] = (statusStats[status] || 0) + 1;
+            
+            data.estatus = status;
+            
+            data.fechaGestion = formatDate(managementDate);
+            
+            data.hora = generateRandomTime();
+            
+            let asesor = 'Sin asesor';
+            let asesorRaw = 'Sin asesor'; 
+            
+            const horaMinuto = data.hora.split(':');
+            const hora = parseInt(horaMinuto[0]);
+            const minuto = parseInt(horaMinuto[1]);
+            const tiempoEnMinutos = hora * 60 + minuto;
+            
+            const turno = (tiempoEnMinutos >= 484 && tiempoEnMinutos <= 870) ? 'M' : 
+                          (tiempoEnMinutos >= 871 && tiempoEnMinutos <= 1258) ? 'V' : 'M';
+            
+            const asesoresTurno = advisorsList.filter(a => a.shift === turno);
+            
+            if (asesoresTurno.length > 0) {
+                const asesorObj = asesoresTurno[Math.floor(Math.random() * asesoresTurno.length)];
+                asesor = asesorObj.name + ` <span class="shift-indicator shift-${turno === 'M' ? 'matutino' : 'vespertino'}">${turno === 'M' ? 'MAÑANA' : 'TARDE'}</span>`;
+                asesorRaw = asesorObj.name;
+            } else if (advisorsList.length > 0) {
+            
+                const asesorObj = advisorsList[Math.floor(Math.random() * advisorsList.length)];
+                asesor = asesorObj.name;
+                asesorRaw = asesorObj.name;
+            }
+            
+            data.asesor = asesor;
+            data.asesorRaw = asesorRaw;
+            
+            data.tipoAsignacion = row.TIPO_ASIGNACION || 'NORMAL';
+            
+            data.fechaAsignacion = row.Fecha_De_Asignación || '';
+            
+            data.terminoAsignacion = row.Término_De_Asignación || '';
+            
+            data.montoPromesa = '';
+            data.fechaPromesa = '';
+            
+            if (status === "Promesa de Pago" && generatePromises) {
+                const adeudo = parseFloat(row.ADEUDO) || 0;
+                
+                const porcentaje = 0.75 + (Math.random() * 0.25); // 75% a 100%
+                const montoPromesa = Math.round(adeudo * porcentaje);
+                
+                data.montoPromesa = `$${montoPromesa}`;
+                
+                const fechaGestion = new Date(managementDate);
+                const diasExtra = Math.floor(Math.random() * 5); // 0 a 4 días
+                fechaGestion.setDate(fechaGestion.getDate() + diasExtra);
+                data.fechaPromesa = formatDate(fechaGestion);
+            }
+            
+            return data;
+        }
+        
+        function createTd(text) {
+            const td = document.createElement('td');
+            td.textContent = text;
+            return td;
+        }
+        
+        function populatePreviewTable(data) {
+            const tableBody = document.querySelector('#previewTable tbody');
+            tableBody.innerHTML = '';
+            
+            for (const status in statusStats) {
+                statusStats[status] = 0;
+            }
+            
+            const counters = {
+                promesas: 0,
+                totalRows: data.length
+            };
+            
+            const advisorsInput = document.getElementById('advisors').value;
+            advisorsList = [];
+            
+            if (advisorsInput) {
+                advisorsList = advisorsInput.split(',').map(item => {
+                    const parts = item.trim().split(':');
+                    return {
+                        name: parts[0].trim(),
+                        shift: parts.length > 1 ? parts[1].trim().toUpperCase() : 'M'
+                    };
+                });
+            } else {
+                advisorsList = [
+                    { name: 'Jazmin Castro Martinez', shift: 'M' },
+                    { name: 'Daniel Set Gonzalez Lira', shift: 'V' },
+                    { name: 'Brenda Susana Diaz Morales', shift: 'M' },
+                    { name: 'Alberto Ramirez Vera', shift: 'V' }
+                ];
+            }
+            
+            const managementDateStr = document.getElementById('managementDate').value;
+            const managementDate = managementDateStr ? new Date(managementDateStr) : new Date();
+            
+            data.forEach((row, index) => {
+                const rowData = generateRowData(
+                    row, 
+                    index, 
+                    managementDate, 
+                    advisorsList, 
+                    statusList, 
+                    counters
+                );
+                
+                const tr = document.createElement('tr');
+                
+                tr.appendChild(createTd(rowData.indice));
+                tr.appendChild(createTd(rowData.agencia));
+                tr.appendChild(createTd(rowData.cuenta));
+                tr.appendChild(createTd(rowData.telefono));
+                tr.appendChild(createTd(rowData.estatus));
+                tr.appendChild(createTd(rowData.fechaGestion));
+                tr.appendChild(createTd(rowData.hora));
+                const asesorTd = document.createElement('td');
+                asesorTd.innerHTML = rowData.asesor;
+                tr.appendChild(asesorTd);
+                tr.appendChild(createTd(rowData.tipoAsignacion));
+                tr.appendChild(createTd(rowData.fechaAsignacion));
+                tr.appendChild(createTd(rowData.terminoAsignacion));
+                tr.appendChild(createTd(rowData.montoPromesa));
+                tr.appendChild(createTd(rowData.fechaPromesa));
+                
+                tableBody.appendChild(tr);
+            });
+            
+            promiseCounter = counters.promesas;
+            
+            updateStatusStats();
+        }
+        
+        function generateRandomTime() {
+            const minHour = 8;
+            const maxHour = 20;
+            
+            let hour = Math.floor(Math.random() * (maxHour - minHour + 1)) + minHour;
+            
+            let minute = Math.floor(Math.random() * 60);
+            const second = Math.floor(Math.random() * 60);
+            
+            if (hour === 8 && minute < 4) {
+                minute = Math.floor(Math.random() * 56) + 4;
+            }
+            else if (hour === 20 && minute > 58) {
+                minute = Math.floor(Math.random() * 59);
+            }
+            
+            return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`;
+        }
+        
+        function generateReport() {
+            const advisorsInput = document.getElementById('advisors').value;
+            const managementDate = document.getElementById('managementDate').value;
+            
+            if (!advisorsInput) {
+                showNotification('Por favor, ingresa los nombres de tus asesores');
+                return;
+            }
+            
+            if (!managementDate) {
+                showNotification('Por favor, selecciona la fecha de las llamadas');
+                return;
+            }
+            
+            if (currentData.length === 0) {
+                showNotification('No hay datos para generar el reporte. ¡Sube un archivo primero!');
+                return;
+            }
+            
+            updateProgress(0);
+            
+            const wb = XLSX.utils.book_new();
+            
+            const mainReportData = [];
+            
+            const headers = [
+                'Índice', 'AGENCIA', 'CUENTA', 'TELÉFONO', 'ESTATUS', 
+                'FECHA LLAMADA', 'HORA', 'ASESOR', 'TIPO',
+                'FECHA ASIGNACIÓN', 'TÉRMINO ASIGNACIÓN', 
+                'MONTO PROMESA', 'FECHA PROMESA'
+            ];
+            mainReportData.push(headers);
+            
+            const counters = {
+                promesas: 0,
+                totalRows: currentData.length
+            };
+            
+            const advisorsList = advisorsInput.split(',').map(item => {
+                const parts = item.trim().split(':');
+                return {
+                    name: parts[0].trim(),
+                    shift: parts.length > 1 ? parts[1].trim().toUpperCase() : 'M'
+                };
+            });
+            
+            const managementDateObj = new Date(managementDate);
+            
+            currentData.forEach((row, index) => {
+                const rowData = generateRowData(
+                    row, 
+                    index, 
+                    managementDateObj, 
+                    advisorsList, 
+                    statusList, 
+                    counters
+                );
+                
+                const rowArray = [
+                    rowData.indice,
+                    rowData.agencia,
+                    rowData.cuenta,
+                    rowData.telefono,
+                    rowData.estatus,
+                    rowData.fechaGestion,
+                    rowData.hora,
+                    rowData.asesorRaw,  
+                    rowData.tipoAsignacion,
+                    rowData.fechaAsignacion,
+                    rowData.terminoAsignacion,
+                    rowData.montoPromesa,
+                    rowData.fechaPromesa
+                ];
+                
+                mainReportData.push(rowArray);
+                
+                const progress = Math.floor((index / currentData.length) * 50);
+                updateProgress(progress);
+            });
+            
+            const mainWs = XLSX.utils.aoa_to_sheet(mainReportData);
+            XLSX.utils.book_append_sheet(wb, mainWs, "CASUISTICAS");
+            
+            updateProgress(60);
+            
+            const massiveReportData = [];
+            
+            massiveReportData.push(['CUENTA', 'TIPO', 'MASIVO', 'FECHA GESTION']);
+            
+            const massiveRows = [];
+            
+            currentData.forEach(row => {
+                massiveRows.push([
+                    row.CUENTA,
+                    row.TIPO_ASIGNACION,
+                    'Se envía SMS',
+                    formatDate(managementDateObj)
+                ]);
+                
+                massiveRows.push([
+                    row.CUENTA,
+                    row.TIPO_ASIGNACION,
+                    'Se envía BLASTER',
+                    formatDate(managementDateObj)
+                ]);
+                
+                const progress = 60 + Math.floor((massiveRows.length / (currentData.length * 2)) * 40);
+                updateProgress(progress);
+            });
+            
+            for (let i = massiveRows.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [massiveRows[i], massiveRows[j]] = [massiveRows[j], massiveRows[i]];
+            }
+            
+            massiveRows.forEach(row => massiveReportData.push(row));
+            
+            const massiveWs = XLSX.utils.aoa_to_sheet(massiveReportData);
+            XLSX.utils.book_append_sheet(wb, massiveWs, "MASIVAS");
+            
+            setTimeout(() => {
+                const excelBuffer = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+                const blob = new Blob([excelBuffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+                saveAs(blob, 'casuisticas BIS.xlsx');
+                
+                updateProgress(100);
+                showNotification('Reporte Excel generado y descargado con éxito');
+            }, 1000);
+        }
+        
+        function generateCsvReport() {
+            const advisorsInput = document.getElementById('advisors').value;
+            const managementDate = document.getElementById('managementDate').value;
+            
+            if (!advisorsInput) {
+                showNotification('Por favor, ingresa los nombres de tus asesores');
+                return;
+            }
+            
+            if (!managementDate) {
+                showNotification('Por favor, selecciona la fecha de las llamadas');
+                return;
+            }
+            
+            if (currentData.length === 0) {
+                showNotification('No hay datos para generar el reporte. ¡Sube un archivo primero!');
+                return;
+            }
+            
+            updateProgress(0);
+            
+            let csvContent = "Índice,AGENCIA,CUENTA,TELÉFONO,ESTATUS,FECHA LLAMADA,HORA,ASESOR,TIPO,FECHA ASIGNACIÓN,TÉRMINO ASIGNACIÓN,MONTO PROMESA,FECHA PROMESA\n";
+            
+            const counters = {
+                promesas: 0,
+                totalRows: currentData.length
+            };
+            
+            const advisorsList = advisorsInput.split(',').map(item => {
+                const parts = item.trim().split(':');
+                return {
+                    name: parts[0].trim(),
+                    shift: parts.length > 1 ? parts[1].trim().toUpperCase() : 'M'
+                };
+            });
+            
+            const managementDateObj = new Date(managementDate);
+            
+            currentData.forEach((row, index) => {
+                const rowData = generateRowData(
+                    row, 
+                    index, 
+                    managementDateObj, 
+                    advisorsList, 
+                    statusList, 
+                    counters
+                );
+                
+                const rowCsv = [
+                    rowData.indice,
+                    `"${rowData.agencia}"`,
+                    `"${rowData.cuenta}"`,
+                    `"${rowData.telefono}"`,
+                    `"${rowData.estatus}"`,
+                    `"${rowData.fechaGestion}"`,
+                    `"${rowData.hora}"`,
+                    `"${rowData.asesorRaw}"`,
+                    `"${rowData.tipoAsignacion}"`,
+                    `"${rowData.fechaAsignacion}"`,
+                    `"${rowData.terminoAsignacion}"`,
+                    `"${rowData.montoPromesa}"`,
+                    `"${rowData.fechaPromesa}"`
+                ].join(',');
+                
+                csvContent += rowCsv + '\n';
+                
+                const progress = Math.floor((index / currentData.length) * 100);
+                updateProgress(progress);
+            });
+            
+            setTimeout(() => {
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                saveAs(blob, 'reportes_telefonicos.csv');
+                
+                updateProgress(100);
+                showNotification('Reporte CSV generado y descargado con éxito');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
